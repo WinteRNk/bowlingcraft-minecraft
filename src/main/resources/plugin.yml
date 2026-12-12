@@ -1,0 +1,18 @@
+name: BowlingCraft
+version: '0.1.8'
+main: bowling.paper.BowlingPlugin
+api-version: '26.2'
+description: Boliche de 10 frames para uno a cuatro jugadores.
+commands:
+  bowling:
+    description: Juega o administra BowlingCraft.
+    usage: /bowling help
+permissions:
+  bowling.admin:
+    description: Configura y detiene la pista.
+    default: op
+
+
+
+
+
