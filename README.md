@@ -15,5 +15,3 @@ Con JDK 25 y Maven, ejecuta `mvn clean package`. Paper proporciona las dependenc
 ## Verificación
 
 57 comprobaciones automatizadas pasaron, incluida una partida de 300 puntos y la revancha en una simulación. Falta probar la 0.1.9 con jugadores conectados.
-
-Proyecto independiente de Winter’s Lab.
