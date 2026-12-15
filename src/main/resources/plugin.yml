@@ -1,5 +1,5 @@
 name: BowlingCraft
-version: '0.1.8'
+version: '0.1.9'
 main: bowling.paper.BowlingPlugin
 api-version: '26.2'
 description: Boliche de 10 frames para uno a cuatro jugadores.

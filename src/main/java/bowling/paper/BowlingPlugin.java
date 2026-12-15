@@ -171,9 +171,3 @@ public final class BowlingPlugin extends JavaPlugin implements Listener, Alley.W
         p.teleport(loc);
     }
 }
-
-
-
-
-
-

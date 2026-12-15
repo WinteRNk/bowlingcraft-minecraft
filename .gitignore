@@ -2,3 +2,5 @@
 *.jar
 .idea/
 *.iml
+
+!/downloads/*.jar

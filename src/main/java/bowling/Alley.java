@@ -223,45 +223,74 @@ public final class Alley {
         switch (sub) {
             case "remove" -> { clear(); lobby.clear(); id = null; save(); say(player, "Pista eliminada."); }
             case "stop" -> { broadcast("Partida detenida."); clear(); say(player, "Puedes volver a iniciar la pista."); }
-            case "setspawn" -> {
-                if (!p.point().world().equals(line.world()) || Math.abs(across(p.point())) > 12 || Math.abs(depth(p.point())) > 12) throw new IllegalArgumentException("Elige un punto a menos de 12 bloques de la salida, en la misma dimensión.");
-                wait = centered(p.point()); save(); say(player, "Espera guardada.");
-            }
-            case "setlane" -> {
-                int oldX = fx, oldZ = fz;
-                direction(p);
-                try { requireSpace(area(centered(p.point()),fx,fz,17)); }
-                catch (IllegalArgumentException ex) { fx = oldX; fz = oldZ; throw ex; }
-                line = centered(p.point()); head = 17;
-                wait = at(0, 0, -3); save(); clear(); preview(p);
-            }
-            case "setpins" -> {
-                Point point = centered(p.point());
-                double z = depth(point);
-                if (!point.world().equals(line.world()) || Math.abs(across(point)) > .1 ||
-                        point.y() != line.y() || z < 9 || z > 26)
-                    throw new IllegalArgumentException("Párate en el centro, a 9–26 bloques de la línea y a la misma altura.");
-                requireSpace(area(line,fx,fz,z));
-                head = z; save(); clear(); preview(p);
-            }
-            case "join" -> {
-                if (lobby.contains(player)) { say(player, "Ya estás en " + id + "."); break; }
-                if (game != null || lobby.size() >= limit) throw new IllegalArgumentException("Pista ocupada.");
-                if (!world.loaded(line.world())) throw new IllegalArgumentException("Dimensión de la pista no disponible.");
-                world.prepare(wait);
-                if (!world.clear(wait) || !world.clear(new Point(wait.world(),wait.x(),wait.y()+1,wait.z()))) {
-                    throw new IllegalArgumentException("El punto de espera necesita dos bloques libres de altura.");
-                }
-                lobby.add(player);
-                world.teleport(player, wait, fx, fz);
-                broadcast(p.name() + " se unió (" + lobby.size() + "/" + limit + ").");
-            }
+            case "setspawn" -> setSpawn(p);
+            case "setlane" -> setLane(p);
+            case "setpins" -> setPins(p);
+            case "join" -> join(p);
             case "start" -> {
                 if (!lobby.contains(player) && !p.admin()) throw new IllegalArgumentException("Únete primero.");
                 start();
             }
             default -> say(player, "Usa /bowling help.");
         }
+    }
+
+    private void setSpawn(Player p) throws IOException {
+        if (!p.point().world().equals(line.world()) || Math.abs(across(p.point())) > 12
+                || Math.abs(depth(p.point())) > 12) {
+            throw new IllegalArgumentException("Elige un punto a menos de 12 bloques de la salida, en la misma dimensión.");
+        }
+        wait = centered(p.point());
+        save();
+        say(p.id(), "Espera guardada.");
+    }
+
+    private void setLane(Player p) throws IOException {
+        int oldX = fx, oldZ = fz;
+        direction(p);
+        try {
+            requireSpace(area(centered(p.point()), fx, fz, 17));
+        } catch (IllegalArgumentException ex) {
+            fx = oldX;
+            fz = oldZ;
+            throw ex;
+        }
+        line = centered(p.point());
+        head = 17;
+        wait = at(0, 0, -3);
+        save();
+        clear();
+        preview(p);
+    }
+
+    private void setPins(Player p) throws IOException {
+        Point point = centered(p.point());
+        double z = depth(point);
+        if (!point.world().equals(line.world()) || Math.abs(across(point)) > .1 ||
+                point.y() != line.y() || z < 9 || z > 26)
+            throw new IllegalArgumentException("Párate en el centro, a 9–26 bloques de la línea y a la misma altura.");
+        requireSpace(area(line, fx, fz, z));
+        head = z;
+        save();
+        clear();
+        preview(p);
+    }
+
+    private void join(Player p) {
+        UUID player = p.id();
+        if (lobby.contains(player)) {
+            say(player, "Ya estás en " + id + ".");
+            return;
+        }
+        if (game != null || lobby.size() >= limit) throw new IllegalArgumentException("Pista ocupada.");
+        if (!world.loaded(line.world())) throw new IllegalArgumentException("Dimensión de la pista no disponible.");
+        world.prepare(wait);
+        if (!world.clear(wait) || !world.clear(new Point(wait.world(), wait.x(), wait.y() + 1, wait.z()))) {
+            throw new IllegalArgumentException("El punto de espera necesita dos bloques libres de altura.");
+        }
+        lobby.add(player);
+        world.teleport(player, wait, fx, fz);
+        broadcast(p.name() + " se unió (" + lobby.size() + "/" + limit + ").");
     }
 
     private void start() {
@@ -334,7 +363,7 @@ public final class Alley {
                 validateFloor();
                 showPreview();
             } catch (IllegalArgumentException ex) {
-                // The owner can move the lane or clear the floor before the next check.
+                // El propietario puede mover la pista o despejar el suelo antes de la siguiente comprobación.
             }
         }
     }
@@ -545,14 +574,3 @@ public final class Alley {
         charging = -1;
     }
 }
-
-
-
-
-
-
-
-
-
-
-

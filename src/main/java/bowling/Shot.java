@@ -25,7 +25,7 @@ public final class Shot {
                 double offset = Math.abs(x - z * dx / dz);
                 double pocket = Math.max(0, 1 - Math.abs(offset - .23) / .15);
                 if (freshRack && power < .90) pocket *= .22;
-                // The headpin transfers more energy from an angled contact at the pocket.
+                // El primer pino transfiere más energía cuando recibe un golpe inclinado en el bolsillo.
                 double energy = i == 0 ? .56 + speed * (.65 + pocket * 1.2) : .55 + speed * .85;
                 hits += cascade(i, dx, dz, Math.min(1.8, energy));
             }
@@ -108,6 +108,3 @@ public final class Shot {
         if (++ticks >= 260 || speed < .034) done = true;
     }
 }
-
-
-

@@ -21,6 +21,7 @@ public final class BowlingTest {
         physics();
         runtime();
         multipleLanes();
+        laneCommands();
         System.out.println("Verificaciones superadas: " + checks);
     }
 
@@ -266,6 +267,48 @@ public final class BowlingTest {
         }
     }
 
+    private static void laneCommands() throws IOException {
+        var world = new FakeWorld();
+        UUID admin = UUID.randomUUID(), guest = UUID.randomUUID();
+        Path root = Files.createTempDirectory("bowling-commands-");
+        Path file = root.resolve("lane.properties");
+        position(world, admin, .5, .5, true);
+        position(world, guest, 12.5, 2.5, false);
+        var alley = new Alley(world, file, new Properties());
+        command(alley, world, admin, "create", "prueba");
+        var initial = LaneFile.load(file);
+        command(alley, world, guest, "setlane", "prueba");
+        check(initial.equals(LaneFile.load(file)) && world.messages.getLast().contains("administración"),
+                "Un invitado no puede mover la pista");
+        position(world, admin, 12.5, 2.5, true);
+        command(alley, world, admin, "setlane", "prueba");
+        var moved = LaneFile.load(file);
+        check(moved.line().equals(world.player(admin).point()) && moved.head() == 17, "Mover la pista guarda la línea");
+        alley.spacing(area -> false);
+        var areaBefore = alley.area();
+        world.online.put(admin, new Player(admin, "Winter", new Point("world", 40.5, 64, 3.5), 1, 0, true));
+        command(alley, world, admin, "setlane", "prueba");
+        check(areaBefore.equals(alley.area()) && moved.equals(LaneFile.load(file)), "Superposición conserva pista y orientación");
+        alley.spacing(area -> true);
+        position(world, admin, 13.5, 22.5, true);
+        command(alley, world, admin, "setpins", "prueba");
+        check(moved.equals(LaneFile.load(file)) && world.messages.getLast().contains("centro"), "Pinos fuera del centro no cambian la pista");
+        position(world, admin, 12.5, 22.5, true);
+        command(alley, world, admin, "setpins", "prueba");
+        check(LaneFile.load(file).head() == 20, "Se guarda la distancia de los pinos");
+        position(world, admin, 12.5, -2.5, true);
+        command(alley, world, admin, "setspawn", "prueba");
+        var waiting = world.player(admin).point();
+        check(waiting.equals(LaneFile.load(file).waitingPoint()), "Se guarda el punto de espera");
+        command(alley, world, guest, "join", "prueba");
+        check(alley.joined(guest) && waiting.equals(world.player(guest).point()), "Entrar usa el punto de espera guardado");
+        command(alley, world, guest, "join", "prueba");
+        check(world.messages.getLast().contains("Ya estás"), "Entrar dos veces no duplica a la persona");
+        alley.clear();
+        Files.delete(file);
+        Files.delete(root);
+    }
+
     private static void position(FakeWorld world, UUID player, double x, double z, boolean admin) {
         world.online.put(player,new Player(player,admin ? "Winter" : "Invitada",new Point("world",x,64,z),0,1,admin));
     }
@@ -279,12 +322,3 @@ public final class BowlingTest {
         for (int i = 0; i < count; i++) alley.tick();
     }
 }
-
-
-
-
-
-
-
-
-
